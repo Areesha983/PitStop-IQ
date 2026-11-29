@@ -1,0 +1,52 @@
+{
+    "feature_set": "Strategy Enhanced",
+    "feature_columns": [
+        "LapNumber",
+        "Stint",
+        "TyreLife",
+        "Position",
+        "LapTimeSeconds",
+        "Sector1Time",
+        "Sector2Time",
+        "Sector3Time",
+        "SpeedI1",
+        "SpeedI2",
+        "SpeedFL",
+        "SpeedST",
+        "AirTemp",
+        "TrackTemp",
+        "Humidity",
+        "Pressure",
+        "WindSpeed",
+        "WindDirectionSin",
+        "WindDirectionCos",
+        "Compound",
+        "FreshTyre",
+        "Rainfall",
+        "TrackStatus",
+        "PositionChange",
+        "PreviousTyreLife",
+        "StintProgress",
+        "StintChanged"
+    ],
+    "parameters": {
+        "subsample": 1.0,
+        "scale_pos_weight": 1.0,
+        "reg_lambda": 1,
+        "reg_alpha": 1,
+        "n_estimators": 700,
+        "min_child_weight": 20,
+        "max_depth": 2,
+        "learning_rate": 0.05,
+        "colsample_bytree": 1.0
+    },
+    "cv_average_precision": 0.12305346797790798,
+    "cv_roc_auc": 0.7651144778742266,
+    "random_state": 42,
+    "development_years": [
+        2022,
+        2023,
+        2024
+    ],
+    "test_year": 2025
+}
