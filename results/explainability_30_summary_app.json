@@ -1,0 +1,22 @@
+{
+    "observations_evaluated": 30,
+    "random_seed": 42,
+    "lime_fidelity": {
+        "mean": 0.43572829237391997,
+        "median": 0.4447661764076124
+    },
+    "shap_reconstruction_error": {
+        "mean": 1.9664005275014477e-08,
+        "median": 9.655018416709904e-09,
+        "maximum": 7.69672627853879e-08
+    },
+    "top3_feature_agreement": {
+        "mean": 0.6222222222222222,
+        "median": 0.6666666666666666
+    },
+    "directional_agreement": {
+        "mean": 0.5114942528735631,
+        "median": 0.5,
+        "observations_with_shared_features": 29
+    }
+}

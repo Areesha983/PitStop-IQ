@@ -1,0 +1,42 @@
+{
+  "test_year": 2025,
+  "number_of_observations": 26213,
+  "actual_pit_stop_observations": 827,
+  "positive_class_prevalence": 0.031549231297447834,
+  "selected_threshold": 0.08021678775548935,
+  "selected_threshold_metrics": {
+    "threshold": 0.08021678775548935,
+    "average_precision": 0.09776032287752948,
+    "roc_auc": 0.7506099297225686,
+    "accuracy": 0.8620913287300195,
+    "balanced_accuracy": 0.6527269979330503,
+    "precision": 0.1014865637507147,
+    "recall": 0.42926239419588874,
+    "f1": 0.16416184971098266
+  },
+  "default_threshold_metrics": {
+    "threshold": 0.5,
+    "average_precision": 0.09776032287752948,
+    "roc_auc": 0.7506099297225686,
+    "accuracy": 0.9683363216724526,
+    "balanced_accuracy": 0.5011107103659282,
+    "precision": 0.2857142857142857,
+    "recall": 0.0024183796856106408,
+    "f1": 0.004796163069544364
+  },
+  "confusion_matrix_labels": [
+    "No Pit Stop",
+    "Pit Stop"
+  ],
+  "confusion_matrix": [
+    [
+      22243,
+      3143
+    ],
+    [
+      472,
+      355
+    ]
+  ],
+  "threshold_selection_method": "Maximum F1 on five-fold out-of-fold development predictions"
+}

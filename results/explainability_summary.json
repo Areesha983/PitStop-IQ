@@ -1,0 +1,11 @@
+{
+  "observations_explained": 50,
+  "lime_fidelity_mean": 0.19478007553467694,
+  "lime_fidelity_median": 0.20014398210562107,
+  "shap_reconstruction_error_mean": 3.400058012914542e-18,
+  "shap_reconstruction_error_median": 0.0,
+  "lime_black_box_probability_difference_mean": 0.04425601598450637,
+  "top3_agreement_mean": 0.62,
+  "top3_shared_features_mean": 1.86,
+  "directional_agreement_mean_when_shared": 0.99
+}
