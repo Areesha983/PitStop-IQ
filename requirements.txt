@@ -9,3 +9,5 @@ joblib==1.6.0
 scipy==1.17.1
 matplotlib==3.11.2
 tif1==0.11.3
+altair==6.3.0
+plotly==7.2.0
