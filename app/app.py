@@ -2,19 +2,22 @@ import streamlit as st
 import pandas as pd
 import sys
 import math
+import json
+import numpy as np
 
 from pathlib import Path
 
 # Add the project src directory to Python's import path.
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(PROJECT_ROOT / "src"))
+sys.path.insert(0, str(PROJECT_ROOT))
 
 from prediction import load_model, predict_from_input
 
-from explainability import (
-    load_saved_explainers,
-    explain_with_shap,
-    explain_with_lime
+from src.explainability import explain_with_shap
+from src.explainability_v2 import (
+    load_resources, explain_with_lime_v2, calculate_agreement_v2,
+    category_token, decode_category
 )
 from race_data import (
     get_events,
@@ -331,7 +334,53 @@ def get_model():
 
 @st.cache_resource
 def get_explainability_resources():
-    return load_saved_explainers()
+    return load_resources()
+
+
+@st.cache_data
+def get_lime_configuration():
+    with (PROJECT_ROOT / "results" / "lime_selected_config.json").open(
+        encoding="utf-8"
+    ) as file:
+        return json.load(file)
+
+
+def generate_plain_explanation(shap_result, lime_result, threshold):
+    """Describe observed model contributions, not causal effects."""
+    labels = {
+        "LapNumber": "current race lap", "Stint": "tyre stint",
+        "TyreLife": "tyre age", "Position": "race position",
+        "Compound": "tyre compound", "FreshTyre": "tyre freshness",
+        "TrackStatus": "track conditions", "LapTimeSeconds": "lap time",
+        "Sector1Time": "sector one time", "Sector2Time": "sector two time",
+        "Sector3Time": "sector three time", "SpeedI1": "first intermediate speed",
+        "SpeedI2": "second intermediate speed", "SpeedFL": "finish-line speed",
+        "SpeedST": "speed trap measurement", "AirTemp": "air temperature",
+        "TrackTemp": "track temperature", "Humidity": "humidity",
+        "Pressure": "air pressure", "WindSpeed": "wind speed",
+        "WindDirectionSin": "wind direction (sine)",
+        "WindDirectionCos": "wind direction (cosine)", "Rainfall": "rainfall"
+    }
+    probability = float(shap_result["actual_probability"])
+    df = shap_result["contributions"]
+    positive = df[df["SHAP Value"] > 0].nlargest(3, "SHAP Value")
+    negative = df[df["SHAP Value"] < 0].nsmallest(3, "SHAP Value")
+    def names(rows):
+        return ", ".join(labels.get(f, f) for f in rows["Feature"])
+    decision = "A pit-stop alert is generated" if probability >= threshold else "No pit-stop alert is generated"
+    paragraphs = [
+        f"The model estimates a {probability:.2%} chance of a pit stop on the next lap. "
+        f"{decision} using the {threshold:.2%} decision threshold."
+    ]
+    if not positive.empty:
+        paragraphs.append("Relative to the SHAP baseline, the observed values of " + names(positive) + " contributed most to increasing the estimated risk.")
+    if not negative.empty:
+        paragraphs.append("The observed values of " + names(negative) + " contributed most to decreasing the estimated risk.")
+    if lime_result["fidelity"] < 0.5:
+        paragraphs.append("LIME has limited local fidelity here; interpret its rule weights with caution.")
+    paragraphs.append("These are explanations of model behavior, not causal effects or guarantees of future pit stops. The probability is not calibrated.")
+    return "\n\n".join(paragraphs)
+
 
 
 try:
@@ -344,6 +393,7 @@ except Exception as e:
 
 try:
     explainability_resources = get_explainability_resources()
+    lime_config = get_lime_configuration()
     explainability_available = True
 
 except Exception as e:
@@ -923,6 +973,14 @@ if submitted and input_data is not None:
 
     try:
 
+        # Normalize historical and manual categories to their training types.
+        input_data = dict(input_data)
+        for feature in ("TrackStatus", "FreshTyre", "Rainfall", "Compound"):
+            if feature in input_data:
+                input_data[feature] = decode_category(
+                    feature, category_token(feature, input_data[feature])
+                )
+
         result, input_df = predict_from_input(
             model,
             input_data,
@@ -1200,10 +1258,20 @@ MODEL DECISION / NEXT LAP
                     input_df
                 )
 
-                lime_result = explain_with_lime(
+                lime_result = explain_with_lime_v2(
                     explainability_resources,
-                    input_df
+                    input_df,
+                    seed=42,
+                    num_samples=lime_config["num_samples"],
+                    discretize=lime_config["discretize"],
+                    kernel_width=lime_config["kernel_width"]
                 )
+                agreement = calculate_agreement_v2(shap_result, lime_result)
+                if not np.allclose(
+                    [lime_result["black_box_prediction"], shap_result["actual_probability"]],
+                    result["pit_probability"], atol=1e-6, rtol=1e-6
+                ):
+                    raise ValueError("Explanations do not match the displayed model probability.")
 
                 # ------------------------------------------------
                 # EXPLANATION DIAGNOSTICS
@@ -1237,6 +1305,28 @@ MODEL DECISION / NEXT LAP
                     "SHAP reconstruction error measures the difference "
                     "between the reconstructed and actual model output."
                 )
+
+                base_col, recon_col = st.columns(2)
+                base_col.metric("SHAP EXPECTED BASELINE", f"{shap_result['base_value']:.6f}")
+                recon_col.metric("SHAP RECONSTRUCTED OUTPUT", f"{shap_result['reconstructed_probability']:.6f}")
+                st.caption("SHAP output scale: class-1 probability (0–1).")
+
+                st.markdown("### EXPLANATION AGREEMENT")
+                agree1, agree2 = st.columns(2)
+                agree1.metric("TOP-3 FEATURE AGREEMENT", f"{agreement['top3_agreement']:.1%}")
+                directional = agreement["directional_agreement"]
+                agree2.metric("DIRECTIONAL SIGN AGREEMENT", f"{directional:.1%}" if np.isfinite(directional) else "N/A")
+                st.write("**Shared important features:**", ", ".join(agreement["shared_features"]) or "None")
+                st.caption("Top-3 agreement is the number of shared original features divided by three. Directional sign agreement is a heuristic for eligible shared discretized LIME rules; it does not imply equivalent or causal explanations.")
+                if lime_result["fidelity"] < 0.5:
+                    st.warning("Low LIME local fidelity (R² below 0.5, an application-defined warning threshold). Interpret rule weights with caution.")
+                if not 0 <= lime_result["surrogate_prediction"] <= 1:
+                    st.warning("The unconstrained LIME surrogate estimate is outside [0, 1]. It is not a valid probability and is shown without clipping.")
+                if shap_result["reconstruction_error"] > 1e-5:
+                    st.warning("SHAP reconstruction error exceeds the numerical tolerance.")
+                if lime_result.get("unseen_categories"):
+                    st.warning("Some input categories were absent from the LIME reference sample: " + ", ".join(lime_result["unseen_categories"]))
+                st.caption("LIME perturbations may represent unrealistic combinations of racing conditions.")
 
                 # ------------------------------------------------
                 # SHAP AND LIME FEATURE CONTRIBUTIONS
@@ -1287,7 +1377,7 @@ MODEL DECISION / NEXT LAP
                     lime_chart_df = (
                         lime_df
                         .sort_values("LIME Weight")
-                        .set_index("Feature")[["LIME Weight"]]
+                        .set_index("Rule")[["LIME Weight"]]
                     )
 
                     st.bar_chart(
@@ -1320,7 +1410,7 @@ MODEL DECISION / NEXT LAP
 
                 with comparison_col2:
                     st.metric(
-                        "LIME SURROGATE OUTPUT",
+                        "LIME SURROGATE ESTIMATE (0–1 SCALE)",
                         f"{lime_result['surrogate_prediction']:.4f}"
                     )
 
@@ -1329,6 +1419,10 @@ MODEL DECISION / NEXT LAP
                     "The LIME surrogate output is a local approximation, "
                     "not a second model prediction or a calibrated probability."
                 )
+
+                st.divider()
+                st.markdown("### WHAT DOES THIS PREDICTION MEAN?")
+                st.write(generate_plain_explanation(shap_result, lime_result, threshold))
 
                 # ------------------------------------------------
                 # FULL FEATURE CONTRIBUTION TABLES
