@@ -10,7 +10,6 @@ Developed as a two-person academic project for the **Introduction to Machine Lea
 
 **Live application:** [Launch PitStop IQ](https://f1-pitstop-iq.streamlit.app/)
 
-**Shared repository:** [Areesha983/PitStop-IQ](https://github.com/Areesha983/PitStop-IQ)
 
 ## Application features
 
