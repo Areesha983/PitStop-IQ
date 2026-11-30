@@ -1,0 +1,17 @@
+{
+    "Original": {
+        "probability_column": "OriginalProbability",
+        "prediction_column": "OriginalPrediction",
+        "threshold": 0.08021678775548935
+    },
+    "Strategy": {
+        "probability_column": "StrategyProbability",
+        "prediction_column": "StrategyPrediction",
+        "threshold": 0.09351273626089096
+    },
+    "Temporal": {
+        "probability_column": "TemporalProbability",
+        "prediction_column": "TemporalPrediction",
+        "threshold": 0.11701485514640808
+    }
+}
