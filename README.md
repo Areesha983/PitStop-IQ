@@ -8,7 +8,7 @@ PitStop IQ estimates whether a Formula 1 driver will make a pit stop on the foll
 
 Developed as a two-person academic project for the **Introduction to Machine Learning** course at the **Institute of Business Administration (IBA), Karachi**.
 
-**Live application:** [https://f1-pitstop-iq.streamlit.app/](https://share.streamlit.io/)
+**Live application:** [Launch PitStop IQ](https://f1-pitstop-iq.streamlit.app/)
 
 **Shared repository:** [Areesha983/PitStop-IQ](https://github.com/Areesha983/PitStop-IQ)
 
