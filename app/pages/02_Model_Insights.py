@@ -8,6 +8,10 @@ import streamlit as st
 ROOT = Path(__file__).resolve().parents[2]
 RESULTS = ROOT / 'results'
 st.set_page_config(page_title='PitStop IQ | Model Insights', page_icon='🏎️', layout='wide')
+import sys
+sys.path.insert(0, str(ROOT))
+from src.ui_navigation import render_navigation
+render_navigation()
 st.markdown('''<style>
 .stApp {background: radial-gradient(ellipse at 85% 0%, #281116, transparent 45%), #0b1017; color: #f5f7fa;}
 [data-testid="stSidebar"] {background: #111720;}

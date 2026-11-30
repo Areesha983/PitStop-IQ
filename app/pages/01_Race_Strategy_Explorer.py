@@ -13,6 +13,8 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / 'src'))
 
 st.set_page_config(page_title='PitStop IQ | Race Strategy Explorer', page_icon='🏎️', layout='wide')
+from src.ui_navigation import render_navigation
+render_navigation()
 st.markdown('''<style>
 .stApp {background: radial-gradient(ellipse at 85% 0%, #281116, transparent 45%), #0b1017; color: #f5f7fa;}
 [data-testid="stSidebar"] {background: #111720;}

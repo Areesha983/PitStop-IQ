@@ -13,6 +13,8 @@ sys.path.insert(0, str(PROJECT_ROOT / "src"))
 sys.path.insert(0, str(PROJECT_ROOT))
 
 from prediction import load_model, predict_from_input
+from src.ui_navigation import render_navigation
+from src.input_validation import validate_manual_input
 
 from src.explainability import explain_with_shap
 from src.explainability_v2 import (
@@ -413,23 +415,9 @@ threshold = summary["classification_threshold"]
 # 4. SIDEBAR
 # ============================================================
 
+render_navigation()
+
 with st.sidebar:
-
-    st.markdown(
-        """
-        <div style="font-family:'Barlow Condensed';font-size:30px;
-        font-weight:900;letter-spacing:1px;color:white;">
-        PITSTOP <span style="color:#e10600;">IQ</span>
-        </div>
-        <div style="font-size:10px;letter-spacing:2px;color:#8493a5;">
-        RACE INTELLIGENCE SYSTEM
-        </div>
-        """,
-        unsafe_allow_html=True
-    )
-
-    st.divider()
-
     st.markdown("### SYSTEM STATUS")
 
     st.markdown(
@@ -968,6 +956,15 @@ else:
 # ============================================================
 # 10. PREDICTION RESULTS
 # ============================================================
+
+if submitted and input_data is not None and input_mode == "Manual input":
+    errors, warnings = validate_manual_input(input_data)
+    for message in warnings:
+        st.warning(message)
+    for message in errors:
+        st.error(message)
+    if errors:
+        submitted = False
 
 if submitted and input_data is not None:
 
