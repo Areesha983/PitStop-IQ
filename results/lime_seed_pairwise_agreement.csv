@@ -1,0 +1,11 @@
+Seed_A,Seed_B,Shared_Features,Top3_Overlap,Jaccard_Similarity
+42,123,"['Stint', 'TrackStatus', 'TyreLife']",1.0,1.0
+42,456,"['Stint', 'TrackStatus', 'TyreLife']",1.0,1.0
+42,789,"['Stint', 'TrackStatus', 'TyreLife']",1.0,1.0
+42,999,"['Stint', 'TrackStatus', 'TyreLife']",1.0,1.0
+123,456,"['Stint', 'TrackStatus', 'TyreLife']",1.0,1.0
+123,789,"['Stint', 'TrackStatus', 'TyreLife']",1.0,1.0
+123,999,"['Stint', 'TrackStatus', 'TyreLife']",1.0,1.0
+456,789,"['Stint', 'TrackStatus', 'TyreLife']",1.0,1.0
+456,999,"['Stint', 'TrackStatus', 'TyreLife']",1.0,1.0
+789,999,"['Stint', 'TrackStatus', 'TyreLife']",1.0,1.0

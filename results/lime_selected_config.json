@@ -1,0 +1,6 @@
+{
+    "Name": "Discretized - Narrow",
+    "discretize": true,
+    "num_samples": 5000,
+    "kernel_width": 2.1581241854907236
+}
