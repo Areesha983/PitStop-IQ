@@ -1,0 +1,5 @@
+Test_Case,Year,RaceID,Driver,LapNumber,Compound,TyreLife,PitNextLap,OriginalProbability,Expected_Alert
+True Positive,2025,2025_Qatar Grand Prix,OCO,7.0,MEDIUM,7.0,1,0.56232464,1
+True Negative,2025,2025_Bahrain Grand Prix,BEA,9.0,SOFT,9.0,0,0.080200866,0
+False Positive,2025,2025_Austrian Grand Prix,LAW,30.0,MEDIUM,30.0,0,0.6948176,1
+False Negative,2025,2025_Qatar Grand Prix,ALO,31.0,MEDIUM,24.0,1,0.08007761,0
